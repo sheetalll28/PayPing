@@ -42,22 +42,7 @@
 
 ### The Payment Reminder Flow
 
-```
-Business Owner                    PayPing                      Client
-─────────────                    ────────                      ──────
-Creates invoice        →    Stored in Neon DB
-Clicks "Send Reminder" →    Razorpay API called
-                            → Payment link generated
-                            → Professional email built
-                            → Sent via Resend          →    Client receives email
-                                                            Clicks "Pay Now" button
-                                                            → Razorpay checkout
-                                                            → Pays via GPay/Card/UPI
-                       ←    Webhook fires (payment_link.paid)
-                            → Signature verified (HMAC SHA256)
-                            → Invoice marked PAID ✅
-Dashboard updates      ←    revalidatePath() called
-```
+![PayPing Flow Diagram](./diagram.drawio.png)
 
 ### Architecture
 
@@ -198,12 +183,6 @@ See the full [Engineering Design Document](./DESIGN.md) for detailed rationale o
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/sheetalll28/PayPing)
 
 Add all environment variables in the Vercel dashboard before deploying.
-
----
-
-## 📄 License
-
-MIT — feel free to use this as a portfolio piece or starting point for your own SaaS.
 
 ---
 
