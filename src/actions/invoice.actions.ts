@@ -10,8 +10,8 @@ import { InvoiceStatus } from "@/generated/prisma";
 const CreateInvoiceSchema = z.object({
   invoiceNumber: z.string().min(1, "Invoice number is required"),
   amount: z.number().positive("Amount must be greater than 0"),
-  currency: z.string().default("INR"),
-  dueDate: z.string().transform((val) => new Date(val)), // form sends string, DB needs Date
+  currency: z.string(),
+  dueDate: z.string().min(1, "Due date is required"), // string from form, converted to Date below
   description: z.string().optional(),
   notes: z.string().optional(),
   clientId: z.string().min(1, "Client is required"),
@@ -33,7 +33,10 @@ export async function createInvoice(
 
   try {
     const invoice = await db.invoice.create({
-      data: parsed.data,
+      data: {
+        ...parsed.data,
+        dueDate: new Date(parsed.data.dueDate), // convert string → Date here
+      },
       select: { id: true },
     });
 
@@ -122,10 +125,14 @@ export async function updateInvoice(
     return { success: false, error: parsed.error.issues[0].message };
   }
 
-  const { id, ...data } = parsed.data;
+  const { id, dueDate, ...rest } = parsed.data;
+  const updateData = {
+    ...rest,
+    ...(dueDate && { dueDate: new Date(dueDate) }),
+  };
 
   try {
-    await db.invoice.update({ where: { id }, data });
+    await db.invoice.update({ where: { id }, data: updateData });
     revalidatePath("/invoices");
     return { success: true, data: undefined };
   } catch {
