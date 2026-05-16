@@ -3,6 +3,7 @@
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Sidebar } from "@/components/sidebar";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -34,11 +35,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Header */}
-        <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border bg-card px-6">
+        <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border bg-gradient-to-r from-card to-card/95 px-6 shadow-sm">
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="lg:hidden transition-all duration-200 hover:bg-accent/50"
             onClick={() => setMobileOpen(!mobileOpen)}
           >
             {mobileOpen ? (
@@ -49,16 +50,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Button>
           <div className="flex flex-1 items-center justify-between">
             <div />
-            <div className="flex items-center gap-2">
-              <div
-                className={cn(
-                  "h-2 w-2 rounded-full bg-green-500",
-                  "animate-pulse"
-                )}
-              />
-              <span className="text-xs text-muted-foreground">
-                Connected to Neon
-              </span>
+            <div className="flex items-center gap-3">
+              <ThemeToggle />
+              <div className="flex items-center gap-2 rounded-lg bg-green-500/10 px-3 py-1.5 border border-green-500/20">
+                <div
+                  className={cn(
+                    "h-2 w-2 rounded-full bg-green-500",
+                    "animate-pulse"
+                  )}
+                />
+                <span className="text-xs font-medium text-green-700 dark:text-green-400">
+                  Connected to Neon
+                </span>
+              </div>
             </div>
           </div>
         </header>
