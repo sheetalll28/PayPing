@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { resend, FROM_EMAIL } from "@/lib/email";
+import { createRazorpayPaymentLink } from "@/lib/razorpay";
 
 // ── Email Template ────────────────────────────────────────────
 // Plain HTML email — no React Email dependency needed for MVP
@@ -16,6 +17,7 @@ function buildReminderEmail(data: {
   dueDate: Date;
   description?: string | null;
   businessName: string;
+  paymentLink?: string | null;
 }): { subject: string; html: string } {
   const formattedAmount = new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -87,8 +89,39 @@ function buildReminderEmail(data: {
               </div>
             </div>
 
+            ${/* Payment section — Razorpay button only */
+              data.paymentLink ? `
+            <!-- Payment Actions -->
+            <div style="text-align: center; margin: 28px 0;">
+
+              ${data.paymentLink ? `
+              <!-- Razorpay Primary Button (https link — works in all email clients) -->
+              <a
+                href="${data.paymentLink}"
+                style="
+                  display: inline-block;
+                  background: ${isOverdue ? '#ef4444' : '#6366f1'};
+                  color: white;
+                  text-decoration: none;
+                  padding: 14px 36px;
+                  border-radius: 8px;
+                  font-size: 16px;
+                  font-weight: 700;
+                  letter-spacing: 0.01em;
+                "
+              >
+                💳 Pay Now — ${formattedAmount}
+              </a>
+              <p style="margin: 8px 0 0; font-size: 11px; color: #9ca3af;">
+                Card · UPI · Netbanking · EMI — all accepted
+              </p>` : ''}
+
+            </div>` : ''
+            }
+
+
+
             <p style="font-size: 14px; color: #9ca3af; text-align: center; margin: 0;">
-              Please process your payment at your earliest convenience.<br/>
               Questions? Reply to this email.
             </p>
           </div>
@@ -124,7 +157,17 @@ export async function sendPaymentReminder(invoiceId: string) {
     return { success: false, error: "Cannot send reminder for a paid invoice." };
   }
 
-  // 2. Build the email content
+  // 2. Create Razorpay payment link (non-blocking — email sends even if this fails)
+  const paymentLink = await createRazorpayPaymentLink({
+    invoiceId: invoice.id,
+    invoiceNumber: invoice.invoiceNumber,
+    amount: invoice.amount,
+    clientName: invoice.client.name,
+    clientEmail: invoice.client.email,
+    description: invoice.description,
+  });
+
+  // 3. Build the email content with payment link embedded
   const { subject, html } = buildReminderEmail({
     clientName: invoice.client.name,
     invoiceNumber: invoice.invoiceNumber,
@@ -132,10 +175,11 @@ export async function sendPaymentReminder(invoiceId: string) {
     currency: invoice.currency,
     dueDate: invoice.dueDate,
     description: invoice.description,
-    businessName: "PayPing Business", // In a real app, this comes from user settings
+    businessName: process.env.BUSINESS_NAME ?? "PayPing Business",
+    paymentLink, // null if Razorpay keys not set or API failed
   });
 
-  // 3. Send via Resend
+  // 4. Send via Resend
   let emailSuccess = false;
   let emailError = "";
 
