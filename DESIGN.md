@@ -1,4 +1,4 @@
-# PayPing — Engineering Design Document
+# PayPing - Engineering Design Document
 
 **Author:** Sheetal Lodhi  
 **Version:** 1.0  
@@ -26,7 +26,7 @@
 
 ## 1. Project Overview
 
-PayPing is a **payment reminder SaaS** for freelancers and small businesses. It allows a business owner to create client profiles, generate invoices, send professional email payment reminders (with embedded Razorpay payment links), and track payment status — all from a single dashboard.
+PayPing is a **payment reminder SaaS** for freelancers and small businesses. It allows a business owner to create client profiles, generate invoices, send professional email payment reminders (with embedded Razorpay payment links), and track payment status - all from a single dashboard.
 
 ### Core User Story
 > As a freelancer, I want to send a professional payment reminder to my client with a direct payment link, so that I can get paid faster without manually chasing invoices.
@@ -54,11 +54,11 @@ PayPing eliminates all of this with a single dashboard and one-click reminders.
 - ✅ Production deployment on Vercel
 
 ### Non-Goals (Explicit Scope Decisions)
-- ❌ **Multi-user / Authentication** — single owner app; auth would require NextAuth/Clerk and adds significant scope
-- ❌ **Recurring invoices** — out of scope for v1
-- ❌ **PDF invoice generation** — nice-to-have for v2
-- ❌ **Mobile app** — responsive web is sufficient
-- ❌ **Automated scheduled reminders (cron)** — manual trigger is sufficient for v1
+- ❌ **Multi-user / Authentication** - single owner app; auth would require NextAuth/Clerk and adds significant scope
+- ❌ **Recurring invoices** - out of scope for v1
+- ❌ **PDF invoice generation** - nice-to-have for v2
+- ❌ **Mobile app** - responsive web is sufficient
+- ❌ **Automated scheduled reminders (cron)** - manual trigger is sufficient for v1
 
 ---
 
@@ -174,15 +174,15 @@ Neon uses an HTTP-based connection protocol ideal for serverless environments (l
 In Prisma v7, the `url` field was removed from `schema.prisma`. Instead, connections are managed via driver adapters at runtime:
 
 ```ts
-// ❌ Old Prisma (v5/v6) — doesn't work with Neon serverless in v7
+// ❌ Old Prisma (v5/v6) - doesn't work with Neon serverless in v7
 new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL } } })
 
-// ✅ Prisma v7 — driver adapter pattern
+// ✅ Prisma v7 - driver adapter pattern
 const neon = new PrismaNeon({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter: neon });
 ```
 
-This was a non-trivial discovery — most documentation and StackOverflow answers still show the old pattern.
+This was a non-trivial discovery - most documentation and StackOverflow answers still show the old pattern.
 
 ---
 
@@ -200,7 +200,7 @@ This was a non-trivial discovery — most documentation and StackOverflow answer
 | Plain CSS | Maximum control | Too slow to build production UI | ❌ Rejected |
 
 **Why shadcn/ui specifically:**  
-shadcn/ui is not a component library in the traditional sense — it's a **component installer** that copies accessible, Radix UI-based components directly into your codebase. This means:
+shadcn/ui is not a component library in the traditional sense - it's a **component installer** that copies accessible, Radix UI-based components directly into your codebase. This means:
 - No external dependency version lock-in
 - Full customization freedom
 - Components are owned by the project
@@ -279,7 +279,7 @@ Reminder
 ### Key Design Decisions
 
 **Why store full HTML in Reminder.body?**  
-For a true audit trail, storing the full email HTML ensures you can always answer "exactly what did we send and when?" This is important for dispute resolution. Trade-off: more storage — acceptable given typical reminder volumes.
+For a true audit trail, storing the full email HTML ensures you can always answer "exactly what did we send and when?" This is important for dispute resolution. Trade-off: more storage - acceptable given typical reminder volumes.
 
 **Why `status` as String not Enum?**  
 Prisma enums require a migration to add values. Using a string with application-level validation allows adding statuses (e.g., `DISPUTED`, `CANCELLED`) without schema migrations. The valid values are enforced at the application layer via TypeScript union types.
@@ -298,7 +298,7 @@ CUIDs are collision-resistant and URL-safe. They're shorter than UUIDs and don't
 **Rationale:**
 - Server Actions run on the server, have direct database access, and require no serialization/deserialization overhead
 - API routes are required for webhook endpoints because they need to receive raw POST bodies from external services (Razorpay) with custom headers (`x-razorpay-signature`)
-- Server Actions cannot receive arbitrary external HTTP requests — they're tied to the Next.js session/origin system
+- Server Actions cannot receive arbitrary external HTTP requests - they're tied to the Next.js session/origin system
 
 ### Action Return Type Pattern
 
@@ -388,7 +388,7 @@ Next.js `loading.tsx` files create automatic Suspense boundaries. Any async data
 
 ### Error Boundary Design
 
-`error.tsx` must be a Client Component (`"use client"`) — React's error boundary API requires class components or the `react-error-boundary` pattern, which Next.js abstracts into this file convention.
+`error.tsx` must be a Client Component (`"use client"`) - React's error boundary API requires class components or the `react-error-boundary` pattern, which Next.js abstracts into this file convention.
 
 **Production consideration:** The `error.digest` property is a unique error ID that Next.js generates. In production, this ID can be cross-referenced with Vercel function logs. In a real production app, this is where you'd call `Sentry.captureException(error)`.
 
@@ -471,15 +471,15 @@ const { subject, html } = buildReminderEmail({
 **Decision:** Plain HTML string template, not React Email.
 
 **Alternatives considered:**
-- **React Email** — React components that render to HTML, excellent DX. Rejected because it adds a dependency and build step for what is a single email template.
-- **MJML** — Email-specific markup language. Rejected — too complex for one template.
-- **Plain HTML strings** — verbose but zero dependencies, full control. ✅ **Chosen.**
+- **React Email** - React components that render to HTML, excellent DX. Rejected because it adds a dependency and build step for what is a single email template.
+- **MJML** - Email-specific markup language. Rejected — too complex for one template.
+- **Plain HTML strings** - verbose but zero dependencies, full control. ✅ **Chosen.**
 
 **Email client compatibility decisions:**
-- All styles are **inline** — Gmail strips `<style>` tags
-- No `flexbox` for layout — Outlook doesn't support it
-- `upi://` deep links removed — Gmail blocks non-http/https protocols
-- Only `https` links used — universally supported
+- All styles are **inline** - Gmail strips `<style>` tags
+- No `flexbox` for layout - Outlook doesn't support it
+- `upi://` deep links removed - Gmail blocks non-http/https protocols
+- Only `https` links used - universally supported
 
 ### Test Mode Restriction
 
@@ -517,7 +517,7 @@ Sensitive credentials are never committed to git:
 
 ### Server-Side Data Fetching
 
-All database queries run in **Server Components** or **Server Actions** — never in client components. This means:
+All database queries run in **Server Components** or **Server Actions** - never in client components. This means:
 - No database credentials in the browser bundle
 - No client-side API calls that could be intercepted
 - SQL queries are never exposed in network traffic
@@ -573,13 +573,13 @@ Prisma v7 uses `prisma.config.ts` for CLI operations (migrations, generation) ra
 
 ### v2 Roadmap
 
-1. **Authentication** — Add Clerk or NextAuth for multi-user support
-2. **Automated reminders** — Vercel Cron Jobs to send reminders X days before due date
-3. **PDF generation** — Use `@react-pdf/renderer` to generate invoice PDFs
-4. **Email templates** — Migrate to React Email for better DX
-5. **Analytics** — Payment rate, average collection time, client payment history
-6. **Multi-currency** — Already in schema, needs frontend currency conversion display
-7. **Stripe integration** — For international clients alongside Razorpay
+1. **Authentication** - Add Clerk or NextAuth for multi-user support
+2. **Automated reminders** - Vercel Cron Jobs to send reminders X days before due date
+3. **PDF generation** - Use `@react-pdf/renderer` to generate invoice PDFs
+4. **Email templates** - Migrate to React Email for better DX
+5. **Analytics** - Payment rate, average collection time, client payment history
+6. **Multi-currency** - Already in schema, needs frontend currency conversion display
+7. **Stripe integration** - For international clients alongside Razorpay
 
 ---
 
