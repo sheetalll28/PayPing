@@ -219,12 +219,12 @@ shadcn/ui is not a component library in the traditional sense - it's a **compone
 | Formik + Yup | Mature, well-documented | Heavier, more re-renders | ❌ Rejected |
 | Native HTML form + Server Action | Simplest, progressive enhancement | No client-side validation, poor UX | ❌ Considered for simple forms |
 
-**Key Technical Decision — Type Mismatch Resolution:**  
+**Key Technical Decision - Type Mismatch Resolution:**  
 A non-obvious challenge: RHF stores all form values as strings (because HTML inputs return strings), but the database schema expects `number` (amount) and `Date` (dueDate). Three options were considered:
 
-1. **Zod `.transform()` on the schema** — transforms values during parse. Problem: changes the Zod output type, causing `Resolver<>` generic mismatch with `@hookform/resolvers` v5.
-2. **Transform in `onSubmit` handler** — keep schema as strings, convert manually before calling server action. ✅ **Chosen** — cleanest separation.
-3. **Use `zod.coerce`** — coerces input to number automatically. Problem: doesn't work well with RHF's string-based field registration.
+1. **Zod `.transform()` on the schema** - transforms values during parse. Problem: changes the Zod output type, causing `Resolver<>` generic mismatch with `@hookform/resolvers` v5.
+2. **Transform in `onSubmit` handler** - keep schema as strings, convert manually before calling server action. ✅ **Chosen** - cleanest separation.
+3. **Use `zod.coerce`** - coerces input to number automatically. Problem: doesn't work well with RHF's string-based field registration.
 
 **Resolver Type Cast Pattern:**  
 Zod v4 distinguishes between input types and output types. `@hookform/resolvers` v5 expects both to match, causing a TypeScript error. The accepted workaround:
@@ -279,13 +279,13 @@ Reminder
 ### Key Design Decisions
 
 **Why store full HTML in Reminder.body?**  
-For a true audit trail, storing the full email HTML ensures you can always answer "exactly what did we send and when?" This is important for dispute resolution. Trade-off: more storage - acceptable given typical reminder volumes.
+For a true audit trail, storing the full email HTML ensures you can always answer "exactly what did we send and when?" This is important for dispute resolution—trade-off: more storage - acceptable given typical reminder volumes.
 
-**Why `status` as String not Enum?**  
-Prisma enums require a migration to add values. Using a string with application-level validation allows adding statuses (e.g., `DISPUTED`, `CANCELLED`) without schema migrations. The valid values are enforced at the application layer via TypeScript union types.
+**Why `status` as String, not Enum?**  
+Prisma enums require a migration to add values. Using a string with application-level validation allows you to add statuses (e.g., `DISPUTED`, `CANCELLED`) without schema migrations. The valid values are enforced at the application layer via TypeScript union types.
 
 **Why CUID not UUID?**  
-CUIDs are collision-resistant and URL-safe. They're shorter than UUIDs and don't reveal sequential information (unlike auto-increment IDs which reveal your total invoice count to competitors).
+CUIDs are collision-resistant and URL-safe. They're shorter than UUIDs and don't reveal sequential information (unlike auto-increment IDs, which reveal your total invoice count to competitors).
 
 ---
 
@@ -367,10 +367,10 @@ app/
 **Decision:** Store all filter state (search query, status filter) in URL search params, not in React state (`useState`).
 
 **Why:**
-- **Bookmarkable/shareable** — users can share a filtered URL
+- **Bookmarkable/shareable** - users can share a filtered URL
 - **Browser back/forward** works correctly
-- **No hydration mismatch** — server renders the filtered data directly
-- **No client-server sync** — the URL IS the state
+- **No hydration mismatch** - server renders the filtered data directly
+- **No client-server sync** - the URL IS the state
 
 **Implementation:**
 ```
@@ -513,7 +513,7 @@ Without this check, any attacker could send a fake `payment_link.paid` event and
 Sensitive credentials are never committed to git:
 - `.env` is in `.gitignore`
 - Vercel stores secrets encrypted at rest
-- All secrets accessed only via `process.env` on the server — never exposed to the browser
+- All secrets accessed only via `process.env` on the server - never exposed to the browser
 
 ### Server-Side Data Fetching
 
@@ -522,7 +522,7 @@ All database queries run in **Server Components** or **Server Actions** - never 
 - No client-side API calls that could be intercepted
 - SQL queries are never exposed in network traffic
 
-### No Auth — Acknowledged Risk
+### No Auth - Acknowledged Risk
 
 The current version has no authentication. This is an **explicit scope decision** documented here. Anyone with the URL can access the dashboard. For a personal freelancer tool deployed on a private URL, this is acceptable. For a multi-tenant SaaS, NextAuth.js or Clerk would be required.
 
@@ -543,7 +543,7 @@ The current version has no authentication. This is an **explicit scope decision*
 ### Prisma Build Step
 
 **Problem discovered during deployment:**  
-The `src/generated/prisma/` directory (containing the Prisma Client) is `.gitignore`d — correctly, as generated code should never be committed. But Vercel's build server has no local copy.
+The `src/generated/prisma/` directory (containing the Prisma Client) is `.gitignore`d - correctly, as generated code should never be committed. But Vercel's build server has no local copy.
 
 **Solution:** Added `prisma generate` to the build script:
 ```json
