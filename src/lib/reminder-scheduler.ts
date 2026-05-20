@@ -1,6 +1,5 @@
 import { db } from "@/lib/db";
 import { resend, FROM_EMAIL } from "@/lib/email";
-import { InvoiceStatus } from "@prisma/client";
 import { addDays, format, isAfter, isBefore } from "date-fns";
 
 // Reminder schedule: send reminders on due date, +3 days, +7 days, +14 days
