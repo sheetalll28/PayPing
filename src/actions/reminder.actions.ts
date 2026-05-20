@@ -245,3 +245,41 @@ export async function getRemindersByInvoice(invoiceId: string) {
     return { success: false, error: "Failed to fetch reminders." };
   }
 }
+
+// ── Scheduled Reminders ───────────────────────────────────────
+
+import {
+  getScheduledReminders,
+  toggleScheduledReminders,
+} from "@/lib/reminder-scheduler";
+
+export async function getScheduledRemindersForInvoice(invoiceId: string) {
+  try {
+    const scheduled = await getScheduledReminders(invoiceId);
+    return { success: true, data: scheduled };
+  } catch {
+    return {
+      success: false,
+      error: "Failed to fetch scheduled reminders.",
+    };
+  }
+}
+
+export async function toggleScheduledRemindersForInvoice(
+  invoiceId: string,
+  enabled: boolean
+) {
+  try {
+    const result = await toggleScheduledReminders(invoiceId, enabled);
+    if (!result.success) {
+      throw result.error;
+    }
+    revalidatePath(`/invoices/${invoiceId}`);
+    return { success: true, data: { enabled } };
+  } catch {
+    return {
+      success: false,
+      error: "Failed to toggle scheduled reminders.",
+    };
+  }
+}

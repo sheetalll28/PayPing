@@ -43,6 +43,7 @@ model Invoice {
   clientId  String
   client    Client     @relation(fields: [clientId], references: [id], onDelete: Cascade)
   reminders Reminder[]
+  scheduledReminders ScheduledReminder[]
 
   @@index([status])
   @@index([dueDate])
@@ -60,4 +61,20 @@ model Reminder {
   invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 
   @@index([invoiceId])
+}
+
+model ScheduledReminder {
+  id                String   @id @default(cuid())
+  daysOffset        Int      @default(0)  // 0 = on due date, 3 = 3 days after, etc.
+  lastSentAt        DateTime? // tracks last time this reminder was sent
+  isEnabled         Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  invoiceId         String
+  invoice           Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@unique([invoiceId, daysOffset])
+  @@index([invoiceId])
+  @@index([lastSentAt])
 }

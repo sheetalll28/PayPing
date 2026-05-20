@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { initializeScheduledReminders } from "@/lib/reminder-scheduler";
 import { InvoiceStatus } from "@/generated/prisma";
 
 // ── Zod Schemas ───────────────────────────────────────────────
@@ -39,6 +40,9 @@ export async function createInvoice(
       },
       select: { id: true },
     });
+
+    // Initialize scheduled reminders for this invoice
+    await initializeScheduledReminders(invoice.id);
 
     revalidatePath("/invoices");
     revalidatePath("/");
